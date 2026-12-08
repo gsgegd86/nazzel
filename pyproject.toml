@@ -1,0 +1,8 @@
+[project]
+name = "nazzel-vercel"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "yt-dlp"]
+
+[tool.vercel]
+entrypoint = "api.index:app"
