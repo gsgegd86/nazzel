@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: nazzel
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: DELIVERY
+        value: proxy

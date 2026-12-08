@@ -1,0 +1,4 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+yt-dlp>=2026.10.21
+curl_cffi>=0.10,<0.17
