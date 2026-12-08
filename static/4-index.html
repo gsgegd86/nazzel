@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff2d78">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نزّل">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>نزّل — حمّل فيديوهات فيسبوك وتيك توك وإنستجرام</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    color:#fff; min-height:100dvh; font-size:16px; line-height:1.55;
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Roboto,Tahoma,sans-serif;
+    padding:max(18px,env(safe-area-inset-top)) 16px max(30px,env(safe-area-inset-bottom));
+    background:linear-gradient(165deg,#ff8a3d 0%,#ff2d78 34%,#a02bff 68%,#4b1fd0 100%);
+    background-size:100% 100%; background-repeat:no-repeat; background-attachment:scroll;
+  }
+  .wrap{position:relative; max-width:520px; margin:0 auto}
+
+  header{display:flex; align-items:center; gap:10px; margin-bottom:24px}
+  .mark{
+    width:40px;height:40px;border-radius:14px;flex:0 0 auto;
+    background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.5);
+    display:grid;place-items:center; backdrop-filter:blur(8px);
+  }
+  .mark svg{width:20px;height:20px;stroke:#fff}
+  .brand{font-weight:900;font-size:19px;letter-spacing:-.3px}
+  .brand small{display:block;font-weight:500;font-size:11px;opacity:.75;letter-spacing:0}
+  .lang{
+    margin-inline-start:auto; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.2);
+    color:#fff; border-radius:999px; padding:6px 13px; font-size:11.5px; font-weight:700;
+    font-family:inherit; cursor:pointer; backdrop-filter:blur(6px);
+  }
+
+  h1{font-size:clamp(29px,8.4vw,36px); line-height:1.14; font-weight:900; letter-spacing:-1px; margin:0 0 12px}
+  h1 em{font-style:normal; background:#fff; color:#ff2d78; padding:0 8px; border-radius:8px; white-space:nowrap}
+  .sub{color:rgba(255,255,255,.88); font-size:13.5px; margin:0 0 18px}
+
+  .pills{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap}
+  .pill{
+    display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700;
+    color:#fff; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3);
+    padding:7px 13px; border-radius:999px; backdrop-filter:blur(6px);
+  }
+  .pill.on{background:#fff; color:#c81f6b; border-color:#fff}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+  .pill.on .dot{opacity:1}
+
+  .card{
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:28px;
+    padding:14px; backdrop-filter:blur(18px); box-shadow:0 20px 50px rgba(60,0,80,.25);
+  }
+  .field{display:flex; align-items:center; gap:8px; background:#fff; border-radius:18px; padding:5px}
+  input[type=url]{
+    flex:1; min-width:0; background:none; border:0; outline:0; color:#1a1030;
+    font:600 13px system-ui,"Noto Sans Arabic",sans-serif; padding:12px 10px;
+    direction:ltr; text-align:left;
+  }
+  input[type=url]::placeholder{color:#9b93ad; font-weight:500}
+  .icon-btn{
+    border:0; background:#f2ecff; color:#7b3ff2; border-radius:12px;
+    width:38px;height:38px; display:grid;place-items:center; cursor:pointer; flex:0 0 auto;
+  }
+  .icon-btn svg{width:18px;height:18px}
+  .cta{
+    width:100%; margin-top:11px; border:0; border-radius:18px; cursor:pointer;
+    background:#1a1030; color:#fff; font:inherit; font-weight:900; font-size:15px;
+    padding:15px; display:flex; align-items:center; justify-content:center; gap:9px;
+    box-shadow:0 14px 30px rgba(26,16,48,.35); transition:transform .12s;
+  }
+  .cta:active{transform:scale(.985)}
+  .cta[disabled]{opacity:.85; cursor:default}
+  .cta svg{width:18px;height:18px;stroke:#fff}
+
+  .hint{font-size:11.5px; color:rgba(255,255,255,.82); margin:10px 2px 0; display:flex; gap:6px; align-items:flex-start}
+  .hint span:first-child{opacity:.8}
+
+  .status{margin-top:18px; display:none}
+  .status.show{display:block}
+  .err{
+    border:1px solid rgba(255,255,255,.4); background:rgba(20,8,40,.42);
+    border-radius:16px; padding:13px 15px; font-size:13.5px; color:#fff;
+  }
+  .note{
+    border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.16);
+    border-radius:16px; padding:11px 14px; font-size:13px; color:#fff; margin-top:10px;
+  }
+  .sk{
+    background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.34),rgba(255,255,255,.16));
+    background-size:200% 100%; animation:sh 1.2s infinite; border-radius:14px;
+  }
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  .result{margin-top:20px; display:none}
+  .result.show{
+    display:block; animation:rise .4s ease;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3);
+    border-radius:28px; padding:14px; backdrop-filter:blur(18px);
+    box-shadow:0 20px 50px rgba(60,0,80,.25);
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .thumb{
+    position:relative; width:100%; aspect-ratio:16/10; border-radius:22px; overflow:hidden;
+    background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.35);
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .badge{
+    position:absolute; inset-block-end:10px; inset-inline-start:10px; background:#fff; color:#c81f6b;
+    font-size:11px; font-weight:800; padding:3px 9px; border-radius:9px;
+  }
+  .meta{margin:14px 2px}
+  .meta h2{
+    font-size:16px; margin:0 0 3px; font-weight:900; line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .meta p{margin:0; font-size:11.5px; color:rgba(255,255,255,.8)}
+
+  .tabs{display:flex; gap:8px; margin-bottom:12px}
+  .tab{
+    flex:1; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.16);
+    color:#fff; font:inherit; font-weight:800; font-size:12.5px; padding:10px;
+    border-radius:14px; cursor:pointer;
+  }
+  .tab.on{background:#fff; color:#c81f6b; border-color:#fff}
+
+  .row{
+    display:flex; align-items:center; gap:11px; padding:12px 13px; border-radius:18px;
+    background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.26);
+    margin-bottom:9px; backdrop-filter:blur(10px);
+  }
+  .row .lbl{font-weight:800; font-size:14px}
+  .row .sz{font-size:11.5px; color:rgba(255,255,255,.85); margin-top:2px; font-weight:600}
+  .num{unicode-bidi:isolate; font-variant-numeric:tabular-nums}
+  .row .tag{
+    font-size:9.5px; font-weight:800; color:#7b3ff2; background:#fff;
+    border-radius:6px; padding:2px 7px; margin-inline-start:7px; vertical-align:1.5px;
+  }
+  .row .tag.warn{color:#7a3a00; background:#ffd9a8}
+  .dl{
+    margin-inline-start:auto; flex:0 0 auto; width:42px; height:42px; border-radius:14px;
+    border:0; cursor:pointer; background:#fff; display:grid; place-items:center;
+    box-shadow:0 8px 18px rgba(40,0,60,.25);
+  }
+  .dl svg{width:19px;height:19px}
+  .dl[disabled]{opacity:.55}
+  .empty{font-size:13px; color:rgba(255,255,255,.85); padding:8px 4px 12px}
+
+  footer{margin-top:22px; text-align:center; font-size:11.5px; color:rgba(255,255,255,.75)}
+  .spin{
+    width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    border-radius:50%;animation:sp .7s linear infinite;display:inline-block;
+  }
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+      </svg>
+    </div>
+    <div class="brand">نزّل<small id="tagline">فيديو وصوت من أي لينك</small></div>
+    <button class="lang" id="langBtn">EN</button>
+  </header>
+
+  <h1 id="h1">حمّل <em>أي فيديو</em><br>في ثانية واحدة</h1>
+  <p class="sub" id="sub">الصق لينك من فيسبوك أو تيك توك أو إنستجرام، واختار الجودة اللي تحبها.</p>
+
+  <div class="pills">
+    <span class="pill" data-p="facebook"><span class="dot"></span>Facebook</span>
+    <span class="pill" data-p="tiktok"><span class="dot"></span>TikTok</span>
+    <span class="pill" data-p="instagram"><span class="dot"></span>Instagram</span>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://www.tiktok.com/@user/video/…">
+      <button class="icon-btn" id="pasteBtn" aria-label="paste">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+        </svg>
+      </button>
+    </div>
+    <button class="cta" id="go">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+      </svg>
+      <span id="goText">هات الملفات</span>
+    </button>
+    <div class="hint">
+      <span>ℹ️</span><span id="hintText">اللينك لازم يكون عام (مش خاص) — البوستات الخاصة مش هتشتغل.</span>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="result" id="result"></div>
+
+  <footer id="foot">بيشتغل على الموبايل · من غير تسجيل · التحميل مباشر</footer>
+</div>
+<script>
+const T = {
+  ar: {
+    tagline:"فيديو وصوت من أي لينك",
+    h1:'حمّل <em>أي فيديو</em><br>في ثانية واحدة',
+    sub:"الصق لينك من فيسبوك أو تيك توك أو إنستجرام، واختار الجودة اللي تحبها.",
+    go:"هات الملفات", goLoad:"بندوّر…", goWait:"السيرفر صحي…",
+    hint:"اللينك لازم يكون عام (مش خاص) — البوستات الخاصة مش هتشتغل.",
+    foot:"بيشتغل على الموبايل · من غير تسجيل · التحميل مباشر",
+    video:"فيديو", audio:"صوت",
+    noVideo:"مفيش فيديو متاح للينك ده.",
+    noAudio:"مفيش مسار صوت منفصل للفيديو ده.",
+    errBad:"اللينك مش صح. انسخ اللينك كامل من التطبيق وحاول تاني.",
+    errPrivate:"الفيديو ده خاص أو محتاج تسجيل دخول، فمش هنقدر نوصله.",
+    errUnavail:"مقدرناش نوصل للفيديو. اتأكد إنه متاح وإن اللينك شغال.",
+    errBusy:"السيرفر مشغول شوية، استنى ثانيتين وحاول تاني.",
+    errNet:"مشكلة في الاتصال بالسيرفر. جرّب تاني.",
+    onlyVideo:"فيديو فقط", merged:"مع الصوت", mergeBtn:"حمّل مع الصوت",
+    audioOnly:"صوت فقط", best:"الأفضل", 
+    pickQuality:"اختار الجودة",
+    by:"بواسطة"
+  },
+  en: {
+    tagline:"video & audio from any link",
+    h1:'Grab <em>any video</em><br>in one second',
+    sub:"Paste a Facebook, TikTok or Instagram link and pick your quality.",
+    go:"Get files", goLoad:"Resolving…", goWait:"Waking the server…",
+    hint:"The post must be public — private posts won't work.",
+    foot:"Works on mobile · no sign-up · direct download",
+    video:"Video", audio:"Audio",
+    noVideo:"No video found for this link.",
+    noAudio:"No separate audio track for this video.",
+    errBad:"That link doesn't look right. Copy the full link from the app.",
+    errPrivate:"This post is private or needs a login, so it can't be fetched.",
+    errUnavail:"Couldn't reach that video. Check that it's still up.",
+    errBusy:"The server is busy. Try again in a second.",
+    errNet:"Couldn't reach the server. Try again.",
+    onlyVideo:"video only", merged:"with audio", mergeBtn:"Get with audio",
+    audioOnly:"audio only", best:"best",
+    pickQuality:"Pick a quality",
+    by:"by"
+  }
+};
+let L = localStorage.getItem("nz_lang") || "ar";
+let current = null, tab = "video";
+
+const $ = s => document.querySelector(s);
+const el = (t,c,h) => { const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n; };
+
+function applyLang(){
+  const t = T[L];
+  document.documentElement.lang = L;
+  document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  $("#langBtn").textContent = L === "ar" ? "EN" : "ع";
+  $("#tagline").textContent = t.tagline;
+  $("#h1").innerHTML = t.h1;
+  $("#sub").textContent = t.sub;
+  $("#goText").textContent = $("#go").dataset.loading ? t.goLoad : t.go;
+  $("#hintText").textContent = t.hint;
+  $("#foot").textContent = t.foot;
+  if (current) render(current);
+}
+$("#langBtn").onclick = () => { L = L === "ar" ? "en" : "ar"; localStorage.setItem("nz_lang", L); applyLang(); };
+
+function detect(u){
+  if (/tiktok\.com/i.test(u)) return "tiktok";
+  if (/instagram\.com/i.test(u)) return "instagram";
+  if (/facebook\.com|fb\.watch/i.test(u)) return "facebook";
+  return null;
+}
+function syncPills(u){
+  const p = detect(u);
+  document.querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x.dataset.p === p));
+}
+$("#url").addEventListener("input", e => syncPills(e.target.value));
+
+$("#pasteBtn").onclick = async () => {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (txt) { $("#url").value = txt.trim(); syncPills(txt); $("#url").focus(); }
+  } catch(e) { $("#url").focus(); }
+};
+
+function status(html, cls){
+  const s = $("#status");
+  if (!html) { s.className = "status"; s.innerHTML=""; return; }
+  s.className = "status show";
+  s.innerHTML = html;
+}
+function fmtErr(code){
+  const t = T[L];
+  const map = { bad_url:t.errBad, private:t.errPrivate, unavailable:t.errUnavail, no_media:t.errUnavail, busy:t.errBusy, failed:t.errNet };
+  return `<div class="err">${map[code] || t.errNet}</div>`;
+}
+
+async function go(){
+  const url = $("#url").value.trim();
+  if (!/^https?:\/\//i.test(url)) { status(fmtErr("bad_url")); return; }
+  const btn = $("#go");
+  btn.disabled = true; btn.dataset.loading = "1";
+  $("#goText").innerHTML = `<span class="spin"></span>`;
+  $("#result").className = "result"; current = null;
+  status(`<div class="sk" style="height:74px"></div>
+          <div class="sk" style="height:18px;width:60%;margin-top:10px"></div>`);
+  const slow = setTimeout(() => {
+    $("#goText").textContent = T[L].goWait;
+    status(`<div class="note">${L==="ar"?"السيرفر بينصحّى، خد ثانية…":"Server is waking up, one sec…"}</div>`);
+  }, 4500);
+  try {
+    const r = await fetch("/api/resolve", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({url})
+    });
+    const data = await r.json().catch(() => ({ok:false, error:"failed"}));
+    clearTimeout(slow);
+    if (!data.ok) { status(fmtErr(data.error)); return; }
+    status("");
+    current = data; tab = data.video.length ? "video" : "audio";
+    render(data);
+    $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+  } catch(e) {
+    clearTimeout(slow); status(fmtErr("failed"));
+  } finally {
+    btn.disabled = false; btn.dataset.loading = "";
+    $("#goText").textContent = T[L].go;
+  }
+}
+$("#go").onclick = go;
+$("#url").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+
+const LBL = {
+  SD:{ar:"جودة متوسطة",en:"SD"}, HD:{ar:"جودة عالية",en:"HD"},
+  ORIGINAL:{ar:"الفيديو الأصلي",en:"Original"}, NOWM:{ar:"بدون علامة مائية",en:"No watermark"},
+  AUDIO:{ar:"صوت",en:"Audio"}
+};
+function label(it){ const m = LBL[it.label]; return m ? m[L] : it.label; }
+
+const DL = `<svg viewBox="0 0 24 24" fill="none" stroke="#c81f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+
+function row(it, kind){
+  const t = T[L];
+  const r = el("div","row");
+  const info = el("div");
+  const isVO = it.kind === "video_only";
+  let tag = "";
+  if (it.kind === "video") tag = `<span class="tag">${t.merged}</span>`;
+  if (isVO) tag = it.merged ? `<span class="tag">${t.merged}</span>` : `<span class="tag warn">${t.onlyVideo}</span>`;
+  const sizeLine = `${it.size_text || "—"} · ${(it.ext || "").toUpperCase()}`;
+  info.innerHTML = `<div class="lbl">${label(it)}${tag}</div><div class="sz" dir="ltr">${sizeLine}</div>`;
+  r.appendChild(info);
+  const b = el("button","dl", DL);
+  b.setAttribute("aria-label","download");
+  b.onclick = () => {
+    b.disabled = true;
+    const a = document.createElement("a");
+    a.href = "/f/" + it.token; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { b.disabled = false; }, 2500);
+  };
+  r.appendChild(b);
+  return r;
+}
+
+function render(d){
+  const t = T[L];
+  const box = $("#result");
+  box.className = "result show";
+  box.innerHTML = "";
+  const thumb = el("div","thumb");
+  if (d.thumbnail) {
+    const img = el("img"); img.src = d.thumbnail; img.alt = ""; img.loading="lazy";
+    img.onerror = () => img.remove();
+    thumb.appendChild(img);
+  }
+  if (d.duration_text) thumb.appendChild(el("span","badge", d.duration_text));
+  box.appendChild(thumb);
+
+  const meta = el("div","meta");
+  meta.appendChild(el("h2", null, d.title || ""));
+  const metaLine = el("p");
+  metaLine.innerHTML = [d.uploader ? `${t.by} <span dir="ltr" style="unicode-bidi:isolate">${d.uploader}</span>` : "", d.platform]
+    .filter(Boolean).join(" · ");
+  meta.appendChild(metaLine);
+  box.appendChild(meta);
+
+  const tabs = el("div","tabs");
+  [["video", `${t.video} (${d.video.length})`], ["audio", `${t.audio} (${d.audio.length})`]].forEach(([k,label]) => {
+    const b = el("button", "tab" + (tab===k?" on":""), label);
+    b.onclick = () => { tab = k; render(d); };
+    tabs.appendChild(b);
+  });
+  box.appendChild(tabs);
+
+  const list = el("div");
+  const items = tab === "video" ? d.video : d.audio;
+  if (!items.length) list.appendChild(el("div","empty", tab==="video"?t.noVideo:t.noAudio));
+  items.forEach(it => list.appendChild(row(it, tab)));
+  box.appendChild(list);
+}
+
+applyLang();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

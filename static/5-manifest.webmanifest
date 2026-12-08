@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "نزّل — تحميل فيديو وصوت",
+  "short_name": "نزّل",
+  "description": "حمّل فيديو أو صوت من فيسبوك أو تيك توك أو إنستجرام، بالجودة اللي تختارها.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?src=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#ff2d78",
+  "theme_color": "#ff2d78",
+  "categories": ["utilities", "video"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
